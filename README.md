@@ -3,10 +3,12 @@
 轻量、纯服务端的 **服务器列表 MOTD（Message of the Day）** 定制 mod。客户端无需安装。
 
 - 服务端：**Minecraft 26.4 + Fabric Loader 0.20.1 + Fabric API 0.169.4+26.4**，Java 25
-- jar 约 28 KB；仅依赖 Fabric API（JSON 解析用 Minecraft 自带的 Gson）
-- 通过 Mixin 在 `MinecraftServer#getStatus()` 返回前替换 `description`，**原样保留**原版生成的
-  `players`（人数与玩家样本）、`version`、`favicon`、`enforcesSecureChat`、`contact`
+- jar 约 33 KB；仅依赖 Fabric API（JSON 解析用 Minecraft 自带的 Gson）
+- 通过 Mixin 在 `MinecraftServer#getStatus()` 返回前替换 `description`；未配置 `icons` 时
+  沿用原版 `favicon`，配置后可按 Ping 随机替换；**原样保留**原版生成的
+  `players`（人数与玩家样本）、`version`、`enforcesSecureChat`、`contact`
 - 每次服务器列表 Ping 都可以从多套 MOTD 中随机选一套；热重载、指令预览
+- 支持多张 64×64 PNG 图标随机轮换（`icons` + `randomIcons`）
 - 样式：`&` / `§` 经典颜色与格式码、`&#RRGGBB` 十六进制色、逐字符渐变、逐字符彩虹
 - 占位符：`{online}`、`{max}`、`{version}`
 
@@ -18,7 +20,7 @@
 
 ## 安装
 
-1. 把 `TinyMOTD-1.0.0.jar` 放进服务端的 `mods/` 目录。
+1. 把 `TinyMOTD-1.1.0.jar` 放进服务端的 `mods/` 目录。
 2. 确保服务端已安装 **Fabric API**（本 mod 不打包 Fabric API）。
 3. 如果 `mods/` 里还有 MiniMOTD，移除或停用它。
 4. 启动服务器，首次启动会生成 `config/tinymotd.json`。
@@ -37,15 +39,19 @@
   "motd": [
     "<gradient:#4facfe:#00f2fe>COSMOS SMP</gradient>\n&7欢迎回来，&f{online}&7/&f{max}&7 人在线",
     "&6&lCOSMOS SMP\n&7搭个友好的小窝，一起玩吧"
-  ]
+  ],
+  "icons": ["icons/event-red.png", "icons/event-blue.png"],
+  "randomIcons": true
 }
 ```
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `enabled` | boolean | `false` 时完全回退为 `server.properties` 的原版 `motd` |
+| `enabled` | boolean | `false` 时完全回退为原版：`server.properties` 的 `motd` 与原版 `server-icon.png` |
 | `random` | boolean | `true` 时每次列表 Ping 从 `motd` 中随机选一条；`false` 固定用第一条 |
 | `motd` | string 或 string[] | 一套或多套 MOTD。字符串数组最多 64 条，单条最长 512 字符 |
+| `icons` | string 或 string[] | 服务器图标路径。缺省/空数组表示沿用原版 favicon；最多 32 个 |
+| `randomIcons` | boolean | 默认 `true`：有多个 `icons` 时每次 Ping 随机选一个；`false` 固定第一个 |
 
 - 换行用 JSON 字符串里的 `\n`（例如 `"第一行\n第二行"`）。Minecraft 服务器列表
   最多只显示两行，建议每条控制在两行以内。
@@ -53,6 +59,31 @@
   `/tinymotd reload` 失败时保留旧配置并报错。
 - 配置文件上限 64 KB，支持 UTF-8 BOM。
 - 不自动监听文件变化；改完请 `/tinymotd reload` 或重启。
+
+### 服务器图标
+
+- 在 `icons` 中列出 PNG 文件；相对路径相对**服务端根目录**（`server-icon.png`、`server.jar`
+  所在目录，也是服务器启动时的工作目录），也可以写绝对路径。
+- 每个图标必须是 **64×64 PNG**，单文件不超过 1 MB；服务器会读取并缓存字节，生成列表 Ping 的
+  `favicon`。
+- `icons` 为空/不写：继续使用原版 `server-icon.png` 自动加载的结果。
+- `randomIcons=true`：每次 Ping 从 `icons` 中随机选一个；`randomIcons=false`：始终用第一个。
+  图标随机与 `random`（MOTD 随机）相互独立，可以固定 MOTD、只随机图标。
+- `icons` 中只要有一项路径不存在、不是 PNG、尺寸不是 64×64 或过大，整次加载/重载失败：
+  启动时回退为内置默认配置（不含自定义图标），`/tinymotd reload` 时保留旧的配置与图标。
+- 图标在加载/重载时读入内存；之后替换磁盘文件不会立即生效，执行 `/tinymotd reload` 后才会重新读取。
+- `enabled=false` 时不使用自定义图标，继续使用原版 favicon。
+
+示例目录（服务端根目录）：
+
+```text
+server/
+├── server-icon.png          # 原版图标（icons 为空时的回退）
+├── config/tinymotd.json
+└── icons/
+    ├── event-red.png
+    └── event-blue.png
+```
 
 ### 占位符
 
@@ -117,7 +148,7 @@
 
 | 指令 | 说明 |
 | --- | --- |
-| `/tinymotd status` | 查看 enabled、random、MOTD 套数与配置文件路径 |
+| `/tinymotd status` | 查看 enabled、random、MOTD 套数、icons/randomIcons 与配置文件路径 |
 | `/tinymotd reload` | 重新读取 `config/tinymotd.json`（失败时保留旧配置） |
 | `/tinymotd preview` | 在聊天栏预览一套按当前配置随机选取的 MOTD（即使 `enabled=false` 也会渲染） |
 | `/tinymotd` | 打印用法 |
@@ -129,8 +160,8 @@
 ```powershell
 $env:JAVA_HOME='D:\Java\jdk-25.0.4.1+1'
 $env:GRADLE_USER_HOME='D:\Gradle\home'
-.\gradlew.bat test        # 32 个单元测试
-.\gradlew.bat build       # 生成 build/libs/TinyMOTD-1.0.0.jar
+.\gradlew.bat test        # 49 个单元测试
+.\gradlew.bat build       # 生成 build/libs/TinyMOTD-1.1.0.jar
 .\gradlew.bat deployToServer   # 可选：复制到 ../../server/26.4-fabric/mods
 ```
 
@@ -158,32 +189,36 @@ mods/TinyMOTD/                       # 独立 git 仓库
 │   ├── MotdConfig.java              # config/tinymotd.json（纯 Java）
 │   ├── MotdParser.java              # 颜色/格式/渐变/彩虹解析（纯 Java）
 │   ├── MotdText.java                # 占位符替换（纯 Java）
+│   ├── MotdIcons.java               # 64×64 PNG 图标读取与校验（纯 Java）
 │   ├── MotdComponent.java           # 解析结果 -> Minecraft Component
 │   └── mixin/MinecraftServerMixin.java
 ├── src/main/resources/
 │   ├── fabric.mod.json
 │   └── tinymotd.mixins.json
-└── src/test/java/com/cosmos/tinymotd/   # JUnit 5：配置、占位符、样式解析
+└── src/test/java/com/cosmos/tinymotd/   # JUnit 5：配置、图标、占位符、样式解析
 ```
 
 ## 验证记录
 
 在 Minecraft 26.4 Fabric 测试服（Fabric Loader 0.20.1 + Fabric API 0.169.4+26.4 + Java 25）上验证：
 
-- `gradlew test`：32 个单元测试全部通过。
-- 启动后自动生成默认配置，列表 Ping 返回自定义 description；`players/version` 与原版一致。
+- `gradlew test`：49 个单元测试全部通过。
+- 启动后自动生成默认配置，列表 Ping 返回自定义 description；`players/version` 与原版一致；
+  `icons` 为空时 favicon 与原版 `server-icon.png` 的 base64 完全一致。
 - 默认两套随机 MOTD 在多次 Ping 中出现两种结果。
 - 热重载后渐变颜色（`#FF0000` / `#0000FF`）、经典 `&a` 颜色、`{online}/{max}/{version}` 占位符均生效。
-- `enabled=false` 后回退为 `server.properties` 的 `Vanilla 26.4 MOTD`。
+- 配置两张图标后，多次 Ping 的 favicon 在两张图之间随机轮换；`randomIcons=false` 固定第一张。
+- `enabled=false` 后回退为 `server.properties` 的 `Vanilla 26.4 MOTD` 与 `server-icon.png`。
 - 服务器正常停止，退出码 0，无 `TinyMOTD` 相关错误。
 
 ## 设计说明与限制
 
 - 纯服务端：`fabric.mod.json` 中 `"environment": "server"`；改的是原版
-  Server List Ping 响应中的 `description` 组件，原版客户端可直接显示。
-- 每次调用 `MinecraftServer#getStatus()` 时才替换 description；不修改服务器的
-  状态缓存、玩家列表、版本号或 favicon。因此 `server-icon.png` 仍由原版照常加载。
-- 不支持伪造人数、伪造版本号、自定义 favicon（这些原版/其他 mod 可以另行处理）。
+  Server List Ping 响应中的 `description` 与 `favicon` 组件，原版客户端可直接显示。
+- 每次调用 `MinecraftServer#getStatus()` 时才替换 description/favicon；不修改服务器的
+  状态缓存、玩家列表或版本号。未配置 `icons` 时 `server-icon.png` 仍由原版照常加载；
+  配置后使用 `icons` 中的 64×64 PNG 替换 favicon。
+- 不支持伪造人数、伪造版本号（这些由原版/其他 mod 另行处理）。
 - 仅支持 Minecraft **26.4** 的服务端；不是 Paper/Spigot/Velocity 插件。
 - 不监听配置文件改动，改完请 `/tinymotd reload` 或重启。
-- 配置由服务器管理员维护，所有连到服务器的玩家都能看到 MOTD 内容。
+- 配置由服务器管理员维护，所有连到服务器的玩家都能看到 MOTD 与图标内容。
