@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "tinymotd",
+  "version": "${version}",
+  "name": "TinyMOTD",
+  "description": "轻量纯服务端 MOTD mod：多套随机、多行、&/§ 颜色、#RRGGBB、渐变与彩虹标签。客户端无需安装。",
+  "authors": ["cosmos"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["com.cosmos.tinymotd.TinyMOTD"]
+  },
+  "mixins": ["tinymotd.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "~26.4",
+    "java": ">=25"
+  }
+}
