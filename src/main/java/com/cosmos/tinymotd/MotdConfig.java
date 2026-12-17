@@ -19,15 +19,20 @@ import java.util.List;
  * {
  *   "enabled": true,
  *   "random": true,
- *   "motd": ["第一套", "第二套"]
+ *   "motd": ["第一套", "第二套"],
+ *   "icons": ["icons/event.png"],
+ *   "randomIcons": true
  * }
  * }</pre>
  */
-public record MotdConfig(boolean enabled, boolean random, List<String> motds) {
+public record MotdConfig(boolean enabled, boolean random, List<String> motds,
+                         List<String> icons, boolean randomIcons) {
 
     public static final String FILE_NAME = "tinymotd.json";
     public static final int MAX_ENTRIES = 64;
     public static final int MAX_LENGTH = 512;
+    public static final int MAX_ICON_ENTRIES = 32;
+    public static final int MAX_ICON_PATH_LENGTH = 512;
     public static final long MAX_FILE_BYTES = 64L * 1024L;
 
     private static final List<String> DEFAULT_MOTDS = List.of(
@@ -42,17 +47,20 @@ public record MotdConfig(boolean enabled, boolean random, List<String> motds) {
               "motd": [
                 "<gradient:#4facfe:#00f2fe>COSMOS SMP</gradient>\\n&7欢迎回来，&f{online}&7/&f{max}&7 人在线",
                 "&6&lCOSMOS SMP\\n&7搭个友好的小窝，一起玩吧"
-              ]
+              ],
+              "icons": [],
+              "randomIcons": true
             }
             """;
 
     public MotdConfig {
         motds = List.copyOf(motds);
+        icons = List.copyOf(icons);
     }
 
     /** 内置默认值（不读文件）；配置损坏时兜底使用。 */
     public static MotdConfig defaults() {
-        return new MotdConfig(true, true, DEFAULT_MOTDS);
+        return new MotdConfig(true, true, DEFAULT_MOTDS, List.of(), true);
     }
 
     public static String defaultJson() {
@@ -94,7 +102,9 @@ public record MotdConfig(boolean enabled, boolean random, List<String> motds) {
         boolean enabled = bool(root, "enabled", true);
         boolean random = bool(root, "random", true);
         List<String> motds = readMotds(root);
-        return new MotdConfig(enabled, random, motds);
+        List<String> icons = readIcons(root);
+        boolean randomIcons = bool(root, "randomIcons", true);
+        return new MotdConfig(enabled, random, motds, icons, randomIcons);
     }
 
     private static boolean bool(JsonObject root, String key, boolean fallback) {
@@ -145,6 +155,44 @@ public record MotdConfig(boolean enabled, boolean random, List<String> motds) {
                 throw new IllegalArgumentException("motd[" + i + "] 过长（上限 " + MAX_LENGTH + " 字符）");
             }
             result.add(motd);
+        }
+        return result;
+    }
+
+    private static List<String> readIcons(JsonObject root) {
+        JsonElement element = root.get("icons");
+        if (element == null || element.isJsonNull()) {
+            return List.of();
+        }
+
+        List<String> raw = new ArrayList<>();
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+            raw.add(element.getAsString());
+        } else if (element.isJsonArray()) {
+            for (JsonElement item : element.getAsJsonArray()) {
+                if (!item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()) {
+                    throw new IllegalArgumentException("icons 数组只能包含字符串");
+                }
+                raw.add(item.getAsString());
+            }
+        } else {
+            throw new IllegalArgumentException("icons 必须是字符串或字符串数组");
+        }
+
+        if (raw.size() > MAX_ICON_ENTRIES) {
+            throw new IllegalArgumentException("icons 条目过多（上限 " + MAX_ICON_ENTRIES + "）");
+        }
+
+        List<String> result = new ArrayList<>(raw.size());
+        for (int i = 0; i < raw.size(); i++) {
+            String icon = raw.get(i);
+            if (icon == null || icon.isBlank()) {
+                throw new IllegalArgumentException("icons[" + i + "] 不能为空");
+            }
+            if (icon.length() > MAX_ICON_PATH_LENGTH) {
+                throw new IllegalArgumentException("icons[" + i + "] 路径过长（上限 " + MAX_ICON_PATH_LENGTH + " 字符）");
+            }
+            result.add(icon);
         }
         return result;
     }

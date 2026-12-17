@@ -46,6 +46,8 @@ public final class TinyMOTDCommands {
         reply(context.getSource(), "enabled=" + cfg.enabled()
                 + " random=" + cfg.random()
                 + " motds=" + cfg.motds().size()
+                + " icons=" + cfg.icons().size()
+                + " randomIcons=" + cfg.randomIcons()
                 + " config=" + TinyMOTD.configPath());
         return 1;
     }
@@ -61,7 +63,9 @@ public final class TinyMOTDCommands {
         MotdConfig cfg = TinyMOTD.config();
         reply(source, "配置已重载：enabled=" + cfg.enabled()
                 + " random=" + cfg.random()
-                + " motds=" + cfg.motds().size());
+                + " motds=" + cfg.motds().size()
+                + " icons=" + cfg.icons().size()
+                + " randomIcons=" + cfg.randomIcons());
         return 1;
     }
 
