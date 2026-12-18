@@ -1,4 +1,4 @@
-package com.cosmos.tinymotd;
+package me.stellarletter.tinymotd;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

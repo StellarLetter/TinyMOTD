@@ -183,7 +183,7 @@ python scripts/status_ping.py --host 127.0.0.1 --port 25565 --ping-check
 mods/TinyMOTD/                       # 独立 git 仓库
 ├── build.gradle.kts / settings.gradle.kts / gradle.properties
 ├── scripts/status_ping.py           # Server List Ping 验证脚本
-├── src/main/java/com/cosmos/tinymotd/
+├── src/main/java/me/stellarletter/tinymotd/
 │   ├── TinyMOTD.java                # ModInitializer：配置加载/重载、状态替换、随机选取
 │   ├── TinyMOTDCommands.java        # /tinymotd status|reload|preview
 │   ├── MotdConfig.java              # config/tinymotd.json（纯 Java）
@@ -195,7 +195,7 @@ mods/TinyMOTD/                       # 独立 git 仓库
 ├── src/main/resources/
 │   ├── fabric.mod.json
 │   └── tinymotd.mixins.json
-└── src/test/java/com/cosmos/tinymotd/   # JUnit 5：配置、图标、占位符、样式解析
+└── src/test/java/me/stellarletter/tinymotd/   # JUnit 5：配置、图标、占位符、样式解析
 ```
 
 ## 验证记录

@@ -1,4 +1,4 @@
-package com.cosmos.tinymotd;
+package me.stellarletter.tinymotd;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;

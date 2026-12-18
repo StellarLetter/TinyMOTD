@@ -1,4 +1,4 @@
-package com.cosmos.tinymotd;
+package me.stellarletter.tinymotd;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;

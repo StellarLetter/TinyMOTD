@@ -1,4 +1,4 @@
-package com.cosmos.tinymotd;
+package me.stellarletter.tinymotd;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

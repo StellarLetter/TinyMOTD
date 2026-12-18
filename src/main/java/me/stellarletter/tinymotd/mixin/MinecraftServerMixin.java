@@ -1,6 +1,6 @@
-package com.cosmos.tinymotd.mixin;
+package me.stellarletter.tinymotd.mixin;
 
-import com.cosmos.tinymotd.TinyMOTD;
+import me.stellarletter.tinymotd.TinyMOTD;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.server.MinecraftServer;
 import org.spongepowered.asm.mixin.Mixin;

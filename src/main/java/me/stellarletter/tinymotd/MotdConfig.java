@@ -1,4 +1,4 @@
-package com.cosmos.tinymotd;
+package me.stellarletter.tinymotd;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

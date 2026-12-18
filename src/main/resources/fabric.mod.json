@@ -9,7 +9,7 @@
   "license": "MIT",
   "environment": "server",
   "entrypoints": {
-    "main": ["com.cosmos.tinymotd.TinyMOTD"]
+    "main": ["me.stellarletter.tinymotd.TinyMOTD"]
   },
   "mixins": ["tinymotd.mixins.json"],
   "depends": {

@@ -1,4 +1,4 @@
-package com.cosmos.tinymotd;
+package me.stellarletter.tinymotd;
 
 /** 占位符替换（纯 Java，无 Minecraft 依赖）。 */
 public final class MotdText {

@@ -3,7 +3,7 @@ plugins {
     id("java")
 }
 
-group = "com.cosmos"
+group = "me.stellarletter"
 version = "1.1.0"
 base {
     archivesName = "TinyMOTD"
