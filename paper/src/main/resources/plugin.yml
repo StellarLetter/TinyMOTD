@@ -1,0 +1,15 @@
+name: TinyMOTD
+version: '${version}'
+main: me.stellarletter.tinymotd.paper.TinyMOTDPlugin
+api-version: '26.4'
+description: Lightweight server-side MOTD and favicon customisation (Paper).
+author: StellarLetter
+commands:
+  tinymotd:
+    description: View, reload or preview the TinyMOTD configuration.
+    usage: /tinymotd status | reload | preview
+    permission: tinymotd.admin
+permissions:
+  tinymotd.admin:
+    description: Allows /tinymotd status, reload and preview.
+    default: op
