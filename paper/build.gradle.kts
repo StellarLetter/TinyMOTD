@@ -29,21 +29,6 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
 }
 
-// 复用父工程里与 Minecraft/Fabric 无关的纯 Java 类（配置、解析、占位符、图标）。
-sourceSets {
-    main {
-        java {
-            srcDir("../src/main/java")
-            exclude(
-                "me/stellarletter/tinymotd/TinyMOTD.java",
-                "me/stellarletter/tinymotd/TinyMOTDCommands.java",
-                "me/stellarletter/tinymotd/MotdComponent.java",
-                "me/stellarletter/tinymotd/mixin/**"
-            )
-        }
-    }
-}
-
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release = 25
